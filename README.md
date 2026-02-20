@@ -1,2 +1,5 @@
-# yanhua
-烟花
+# 烟花
+烟花游戏
+## Star History
+
+[![Star History Chart](https://api.star-history.com/svg?repos=jasonlebei/yanhua&type=date&legend=top-left)](https://www.star-history.com/#jasonlebei/yanhua&type=date&legend=top-left)
