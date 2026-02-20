@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>新春大吉</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg-primary: #1a0a0a;
+      --bg-secondary: #2d0f0f;
+      --red-deep: #8b0000;
+      --red-bright: #dc143c;
+      --red-light: #ff4757;
+      --gold-dark: #b8860b;
+      --gold-bright: #ffd700;
+      --gold-light: #ffeaa7;
+      --text-light: #fff8dc;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Noto Serif SC', serif;
+      background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 50%, #3d1515 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+      color: var(--text-light);
+    }
+
+    .display-font {
+      font-family: 'Ma Shan Zheng', cursive;
+    }
+
+    /* 背景图案 */
+    .bg-pattern {
+      position: fixed;
+      inset: 0;
+      background-image: 
+        radial-gradient(circle at 20% 80%, rgba(139, 0, 0, 0.3) 0%, transparent 40%),
+        radial-gradient(circle at 80% 20%, rgba(255, 215, 0, 0.15) 0%, transparent 40%),
+        radial-gradient(circle at 50% 50%, rgba(220, 20, 60, 0.1) 0%, transparent 60%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* 烟花画布 */
+    #fireworks-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* 主内容 */
+    .main-content {
+      position: relative;
+      z-index: 10;
+    }
+
+    /* 灯笼样式 */
+    .lantern-container {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      display: flex;
+      justify-content: space-around;
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    .lantern {
+      position: relative;
+      animation: swing 3s ease-in-out infinite;
+      transform-origin: top center;
+      cursor: pointer;
+      pointer-events: auto;
+    }
+
+    .lantern:nth-child(odd) {
+      animation-delay: -1s;
+    }
+
+    .lanter-line {
+      width: 2px;
+      height: 40px;
+      background: linear-gradient(to bottom, var(--gold-bright), var(--gold-dark));
+      margin: 0 auto;
+    }
+
+    .lantern-body {
+      width: 60px;
+      height: 80px;
+      background: linear-gradient(135deg, var(--red-light) 0%, var(--red-bright) 30%, var(--red-deep) 100%);
+      border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+      position: relative;
+      box-shadow: 
+        0 0 30px rgba(255, 71, 87, 0.6),
+        inset 0 0 20px rgba(255, 215, 0, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lantern-body::before,
+    .lantern-body::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 50px;
+      height: 10px;
+      background: linear-gradient(to right, var(--gold-dark), var(--gold-bright), var(--gold-dark));
+      border-radius: 5px;
+    }
+
+    .lantern-body::before {
+      top: -2px;
+    }
+
+    .lantern-body::after {
+      bottom: -2px;
+    }
+
+    .lantern-char {
+      font-family: 'Ma Shan Zheng', cursive;
+      font-size: 28px;
+      color: var(--gold-bright);
+      text-shadow: 0 0 10px rgba(255, 215, 0, 0.8);
+    }
+
+    .lantern-tassel {
+      width: 2px;
+      height: 30px;
+      background: var(--gold-bright);
+      margin: 0 auto;
+      position: relative;
+    }
+
+    .lantern-tassel::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 12px;
+      height: 20px;
+      background: linear-gradient(to bottom, var(--gold-bright), var(--red-bright));
+      border-radius: 0 0 6px 6px;
+    }
+
+    @keyframes swing {
+      0%, 100% { transform: rotate(-5deg); }
+      50% { transform: rotate(5deg); }
+    }
+
+    .lantern:hover {
+      animation: swing 0.5s ease-in-out infinite;
+    }
+
+    .lantern:hover .lantern-body {
+      box-shadow: 
+        0 0 50px rgba(255, 71, 87, 0.9),
+        0 0 100px rgba(255, 215, 0, 0.5),
+        inset 0 0 20px rgba(255, 215, 0, 0.5);
+    }
+
+    /* 飘落元素 */
+    .falling-item {
+      position: fixed;
+      pointer-events: none;
+      z-index: 5;
+      animation: fall linear forwards;
+    }
+
+    @keyframes fall {
+      0% {
+        transform: translateY(-100px) rotate(0deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(100vh) rotate(720deg);
+        opacity: 0;
+      }
+    }
+
+    /* 祝福卡片 */
+    .blessing-card {
+      background: linear-gradient(145deg, rgba(139, 0, 0, 0.9), rgba(220, 20, 60, 0.8));
+      border: 3px solid var(--gold-bright);
+      border-radius: 20px;
+      padding: 40px;
+      box-shadow: 
+        0 20px 60px rgba(0, 0, 0, 0.5),
+        0 0 40px rgba(255, 215, 0, 0.2),
+        inset 0 0 60px rgba(255, 215, 0, 0.1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .blessing-card::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(255, 215, 0, 0.1) 0%, transparent 50%);
+      animation: shimmer 4s linear infinite;
+    }
+
+    @keyframes shimmer {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* 福字 */
+    .fu-character {
+      width: 120px;
+      height: 120px;
+      background: linear-gradient(135deg, var(--red-bright), var(--red-deep));
+      border: 4px solid var(--gold-bright);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Ma Shan Zheng', cursive;
+      font-size: 72px;
+      color: var(--gold-bright);
+      transform: rotate(180deg);
+      box-shadow: 
+        0 10px 30px rgba(0, 0, 0, 0.5),
+        0 0 20px rgba(255, 215, 0, 0.4);
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+
+    .fu-character:hover {
+      transform: rotate(180deg) scale(1.1);
+      box-shadow: 
+        0 15px 40px rgba(0, 0, 0, 0.6),
+        0 0 40px rgba(255, 215, 0, 0.6);
+    }
+
+    /* 红包按钮 */
+    .red-packet-btn {
+      background: linear-gradient(145deg, var(--red-light), var(--red-deep));
+      border: 2px solid var(--gold-bright);
+      color: var(--gold-bright);
+      padding: 16px 40px;
+      border-radius: 50px;
+      font-family: 'Noto Serif SC', serif;
+      font-size: 18px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .red-packet-btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+      transition: left 0.5s ease;
+    }
+
+    .red-packet-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4), 0 0 20px rgba(255, 215, 0, 0.3);
+    }
+
+    .red-packet-btn:hover::before {
+      left: 100%;
+    }
+
+    .red-packet-btn:active {
+      transform: translateY(0);
+    }
+
+    /* 祝福语滚动 */
+    .scroll-container {
+      background: linear-gradient(90deg, transparent, rgba(139, 0, 0, 0.8), transparent);
+      padding: 20px 0;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .scroll-text {
+      display: flex;
+      animation: scroll-left 20s linear infinite;
+      white-space: nowrap;
+    }
+
+    .scroll-text span {
+      padding: 0 50px;
+      font-family: 'Ma Shan Zheng', cursive;
+      font-size: 24px;
+      color: var(--gold-light);
+    }
+
+    @keyframes scroll-left {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* 入场动画 */
+    .fade-in-up {
+      opacity: 0;
+      transform: translateY(40px);
+      animation: fadeInUp 0.8s ease forwards;
+    }
+
+    @keyframes fadeInUp {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .delay-1 { animation-delay: 0.2s; }
+    .delay-2 { animation-delay: 0.4s; }
+    .delay-3 { animation-delay: 0.6s; }
+    .delay-4 { animation-delay: 0.8s; }
+
+    /* 烟花点击提示 */
+    .click-hint {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: var(--gold-light);
+      font-size: 14px;
+      opacity: 0.6;
+      animation: pulse 2s ease-in-out infinite;
+      z-index: 100;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.6; }
+      50% { opacity: 1; }
+    }
+
+    /* 响应式 */
+    @media (max-width: 640px) {
+      .lantern-body {
+        width: 45px;
+        height: 60px;
+      }
+      .lantern-char {
+        font-size: 20px;
+      }
+      .blessing-card {
+        padding: 24px;
+        margin: 16px;
+      }
+      .fu-character {
+        width: 80px;
+        height: 80px;
+        font-size: 48px;
+      }
+      .scroll-text span {
+        font-size: 18px;
+        padding: 0 30px;
+      }
+    }
+
+    /* 减少动画 */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- 背景图案 -->
+  <div class="bg-pattern"></div>
+
+  <!-- 烟花画布 -->
+  <canvas id="fireworks-canvas"></canvas>
+
+  <!-- 灯笼 -->
+  <div class="lantern-container">
+    <div class="lantern" onclick="createFirework(event)">
+      <div class="lanter-line"></div>
+      <div class="lantern-body">
+        <span class="lantern-char">福</span>
+      </div>
+      <div class="lantern-tassel"></div>
+    </div>
+    <div class="lantern" onclick="createFirework(event)">
+      <div class="lanter-line"></div>
+      <div class="lantern-body">
+        <span class="lantern-char">禄</span>
+      </div>
+      <div class="lantern-tassel"></div>
+    </div>
+    <div class="lantern" onclick="createFirework(event)">
+      <div class="lanter-line"></div>
+      <div class="lantern-body">
+        <span class="lantern-char">寿</span>
+      </div>
+      <div class="lantern-tassel"></div>
+    </div>
+    <div class="lantern" onclick="createFirework(event)">
+      <div class="lanter-line"></div>
+      <div class="lantern-body">
+        <span class="lantern-char">喜</span>
+      </div>
+      <div class="lantern-tassel"></div>
+    </div>
+  </div>
+
+  <!-- 主内容 -->
+  <div class="main-content">
+    <!-- 滚动祝福语 -->
+    <div class="scroll-container mt-20">
+      <div class="scroll-text">
+        <span>恭祝新春快乐</span>
+        <span>龙年大吉</span>
+        <span>万事如意</span>
+        <span>阖家幸福</span>
+        <span>财源广进</span>
+        <span>步步高升</span>
+        <span>身体健康</span>
+        <span>心想事成</span>
+        <span>恭祝新春快乐</span>
+        <span>龙年大吉</span>
+        <span>万事如意</span>
+        <span>阖家幸福</span>
+        <span>财源广进</span>
+        <span>步步高升</span>
+        <span>身体健康</span>
+        <span>心想事成</span>
+      </div>
+    </div>
+
+    <!-- 主卡片 -->
+    <div class="flex flex-col items-center justify-center min-h-[70vh] px-4">
+      <div class="blessing-card max-w-2xl w-full text-center fade-in-up">
+        <!-- 福字 -->
+        <div class="flex justify-center mb-8 fade-in-up delay-1">
+          <div class="fu-character" title="福到了">福</div>
+        </div>
+
+        <!-- 主标题 -->
+        <h1 class="display-font text-5xl md:text-7xl mb-6 fade-in-up delay-2" style="color: var(--gold-bright); text-shadow: 0 0 20px rgba(255, 215, 0, 0.5);">
+          新春快乐
+        </h1>
+
+        <!-- 副标题 -->
+        <p class="text-xl md:text-2xl mb-8 fade-in-up delay-3" style="color: var(--gold-light);">
+          金蛇献瑞 福满人间
+        </p>
+
+        <!-- 祝福语 -->
+        <div class="space-y-4 mb-10 fade-in-up delay-4">
+          <p class="text-lg">愿新的一年里，好运与你常相伴</p>
+          <p class="text-lg">幸福美满，前程似锦</p>
+          <p class="text-lg">心想事成，万事如意</p>
+        </div>
+
+        <!-- 按钮 -->
+        <button class="red-packet-btn fade-in-up delay-4" onclick="openBlessing()">
+          点亮新年祝福
+        </button>
+      </div>
+
+      <!-- 祥云装饰 -->
+      <div class="mt-12 flex gap-8 fade-in-up delay-4">
+        <svg width="80" height="40" viewBox="0 0 80 40" fill="none" style="opacity: 0.6;">
+          <path d="M10 30 Q20 10 35 25 Q45 5 55 20 Q65 0 75 15 Q80 25 70 30 Q60 35 40 32 Q20 35 10 30 Z" fill="url(#cloudGold)"/>
+          <defs>
+            <linearGradient id="cloudGold" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" style="stop-color:#b8860b"/>
+              <stop offset="50%" style="stop-color:#ffd700"/>
+              <stop offset="100%" style="stop-color:#b8860b"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <svg width="80" height="40" viewBox="0 0 80 40" fill="none" style="opacity: 0.6;">
+          <path d="M10 30 Q20 10 35 25 Q45 5 55 20 Q65 0 75 15 Q80 25 70 30 Q60 35 40 32 Q20 35 10 30 Z" fill="url(#cloudGold2)"/>
+          <defs>
+            <linearGradient id="cloudGold2" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" style="stop-color:#b8860b"/>
+              <stop offset="50%" style="stop-color:#ffd700"/>
+              <stop offset="100%" style="stop-color:#b8860b"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- 点击提示 -->
+  <div class="click-hint">点击屏幕任意位置放烟花</div>
+
+  <script>
+    // 烟花系统
+    const canvas = document.getElementById('fireworks-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    let animationId = null;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    // 烟花颜色
+    const fireworkColors = [
+      '#ffd700', '#ff4757', '#ff6b81', '#ffeaa7', 
+      '#ff7f50', '#ff1493', '#ffa07a', '#f0e68c'
+    ];
+
+    class Particle {
+      constructor(x, y, color, velocity, size, life) {
+        this.x = x;
+        this.y = y;
+        this.color = color;
+        this.velocity = velocity;
+        this.size = Math.max(1, size);
+        this.life = life;
+        this.maxLife = life;
+        this.gravity = 0.05;
+        this.trail = [];
+      }
+
+      update() {
+        this.trail.push({ x: this.x, y: this.y, size: this.size });
+        if (this.trail.length > 5) this.trail.shift();
+
+        this.velocity.x *= 0.99;
+        this.velocity.y *= 0.99;
+        this.velocity.y += this.gravity;
+
+        this.x += this.velocity.x;
+        this.y += this.velocity.y;
+        this.life--;
+      }
+
+      draw() {
+        const alpha = Math.max(0, this.life / this.maxLife);
+        
+        // 绘制尾迹
+        this.trail.forEach((point, index) => {
+          const trailAlpha = (index / this.trail.length) * alpha * 0.5;
+          ctx.beginPath();
+          ctx.arc(point.x, point.y, Math.max(0.5, point.size * 0.5), 0, Math.PI * 2);
+          ctx.fillStyle = this.color.replace(')', `, ${trailAlpha})`).replace('rgb', 'rgba');
+          ctx.fill();
+        });
+
+        // 绘制粒子
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, Math.max(0.5, this.size), 0, Math.PI * 2);
+        ctx.fillStyle = this.color.replace(')', `, ${alpha})`).replace('rgb', 'rgba');
+        ctx.fill();
+      }
+    }
+
+    function createFirework(event) {
+      const x = event ? event.clientX : Math.random() * canvas.width;
+      const y = event ? event.clientY : Math.random() * canvas.height * 0.5;
+      
+      const color = fireworkColors[Math.floor(Math.random() * fireworkColors.length)];
+      const particleCount = 60 + Math.floor(Math.random() * 40);
+
+      for (let i = 0; i < particleCount; i++) {
+        const angle = (Math.PI * 2 / particleCount) * i;
+        const speed = 2 + Math.random() * 4;
+        const velocity = {
+          x: Math.cos(angle) * speed,
+          y: Math.sin(angle) * speed
+        };
+        
+        particles.push(new Particle(
+          x, y,
+          hexToRgb(color),
+          velocity,
+          2 + Math.random() * 2,
+          60 + Math.random() * 40
+        ));
+      }
+
+      // 添加闪烁核心
+      for (let i = 0; i < 10; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = Math.random() * 2;
+        particles.push(new Particle(
+          x, y,
+          'rgb(255, 255, 255)',
+          { x: Math.cos(angle) * speed, y: Math.sin(angle) * speed },
+          3 + Math.random() * 2,
+          30 + Math.random() * 20
+        ));
+      }
+    }
+
+    function hexToRgb(hex) {
+      const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+      if (result) {
+        return `rgb(${parseInt(result[1], 16)}, ${parseInt(result[2], 16)}, ${parseInt(result[3], 16)})`;
+      }
+      return 'rgb(255, 215, 0)';
+    }
+
+    function animate() {
+      ctx.fillStyle = 'rgba(26, 10, 10, 0.15)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      particles = particles.filter(p => p.life > 0);
+      
+      particles.forEach(particle => {
+        particle.update();
+        particle.draw();
+      });
+
+      animationId = requestAnimationFrame(animate);
+    }
+
+    // 点击放烟花
+    document.addEventListener('click', createFirework);
+
+    // 自动烟花
+    function autoFirework() {
+      if (Math.random() < 0.3) {
+        createFirework(null);
+      }
+      setTimeout(autoFirework, 2000 + Math.random() * 3000);
+    }
+
+    // 飘落元素
+    const fallingItems = ['红包', '金币', '福'];
+    
+    function createFallingItem() {
+      const item = document.createElement('div');
+      item.className = 'falling-item';
+      item.style.left = Math.random() * 100 + 'vw';
+      item.style.animationDuration = (5 + Math.random() * 5) + 's';
+      item.style.fontSize = (20 + Math.random() * 16) + 'px';
+      
+      const type = Math.random();
+      if (type < 0.4) {
+        // 红包
+        item.innerHTML = `<svg width="30" height="40" viewBox="0 0 30 40">
+          <rect x="2" y="5" width="26" height="35" rx="3" fill="#dc143c" stroke="#ffd700" stroke-width="2"/>
+          <circle cx="15" cy="15" r="6" fill="#ffd700"/>
+          <text x="15" y="19" text-anchor="middle" font-size="8" fill="#dc143c">福</text>
+        </svg>`;
+      } else if (type < 0.7) {
+        // 金元宝
+        item.innerHTML = `<svg width="35" height="25" viewBox="0 0 35 25">
+          <ellipse cx="17.5" cy="15" rx="15" ry="8" fill="url(#goldGrad)"/>
+          <ellipse cx="17.5" cy="12" rx="10" ry="5" fill="#ffd700"/>
+          <defs>
+            <linearGradient id="goldGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" style="stop-color:#ffd700"/>
+              <stop offset="100%" style="stop-color:#b8860b"/>
+            </linearGradient>
+          </defs>
+        </svg>`;
+      } else {
+        // 福字
+        item.innerHTML = `<span style="color: #ffd700; font-family: 'Ma Shan Zheng', cursive;">福</span>`;
+      }
+      
+      document.body.appendChild(item);
+      
+      setTimeout(() => {
+        item.remove();
+      }, 10000);
+    }
+
+    // 点亮祝福
+    function openBlessing() {
+      // 创建多个烟花
+      for (let i = 0; i < 5; i++) {
+        setTimeout(() => {
+          createFirework({ clientX: Math.random() * canvas.width, clientY: Math.random() * canvas.height * 0.5 });
+        }, i * 200);
+      }
+      
+      // 创建飘落元素
+      for (let i = 0; i < 15; i++) {
+        setTimeout(createFallingItem, i * 100);
+      }
+    }
+
+    // 初始化
+    animate();
+    autoFirework();
+    
+    // 定期飘落
+    setInterval(() => {
+      if (Math.random() < 0.5) {
+        createFallingItem();
+      }
+    }, 1000);
+
+    // 初始烟花
+    setTimeout(() => {
+      createFirework({ clientX: canvas.width * 0.3, clientY: canvas.height * 0.3 });
+    }, 500);
+    setTimeout(() => {
+      createFirework({ clientX: canvas.width * 0.7, clientY: canvas.height * 0.4 });
+    }, 1000);
+  </script>
+</body>
+</html>
